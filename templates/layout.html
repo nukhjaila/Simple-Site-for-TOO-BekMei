@@ -1,0 +1,143 @@
+{{define "layout.html"}}
+<!DOCTYPE html>
+<html lang="{{.Lang}}" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · BekMei</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="shell">
+
+  <aside class="sidebar">
+    <a class="brand" href="/">
+      <span class="brand-badge">BM</span>
+      <span class="brand-name">BekMei</span>
+    </a>
+
+    <div class="nav-section-label">{{T .Lang "nav_workspace"}}</div>
+    <nav class="nav-list">
+      <a href="/" class="nav-item {{if eq .Active "index"}}active{{end}}">
+        {{template "icon-dashboard"}}<span>{{T .Lang "nav_dashboard"}}</span>
+      </a>
+      <a href="/students" class="nav-item {{if eq .Active "students"}}active{{end}}">
+        {{template "icon-students"}}<span>{{T .Lang "nav_students"}}</span>
+      </a>
+      <a href="/courses" class="nav-item {{if eq .Active "courses"}}active{{end}}">
+        {{template "icon-courses"}}<span>{{T .Lang "nav_courses"}}</span>
+      </a>
+      <a href="/certificates" class="nav-item {{if eq .Active "certificates"}}active{{end}}">
+        {{template "icon-certificate"}}<span>{{T .Lang "nav_certificates"}}</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <a class="nav-item nav-item-quiet" href="/certificates/export">
+        {{template "icon-download"}}<span>{{T .Lang "nav_export_csv"}}</span>
+      </a>
+      <div class="theme-row">
+        <span class="theme-label">{{T .Lang "nav_theme"}}</span>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme">
+          <span class="theme-toggle-knob"></span>
+        </button>
+      </div>
+      <a class="lang-switch" href="/lang/{{if eq .Lang "ru"}}en{{else}}ru{{end}}">
+        {{template "icon-globe"}}
+        <span>{{if eq .Lang "ru"}}English{{else}}Русский{{end}}</span>
+      </a>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="pill pill-live">
+          <span class="pill-dot"></span>
+          <span id="liveClock">--:--:--</span>
+        </span>
+      </div>
+      <div class="topbar-right">
+        <a href="/students" class="pill" title="{{T .Lang "topbar_students"}}">
+          {{template "icon-students-sm"}}<span>{{.TopBar.Students}}</span>
+        </a>
+        <a href="/certificates" class="pill" title="{{T .Lang "topbar_certs"}}">
+          {{template "icon-certificate-sm"}}<span>{{.TopBar.Certificates}}</span>
+        </a>
+        <a href="/certificates" class="pill {{if gt .TopBar.ExpiringSoon 0}}pill-alert{{end}}" title="{{T .Lang "topbar_expiring"}}">
+          {{template "icon-alert-sm"}}<span>{{.TopBar.ExpiringSoon}}</span>
+        </a>
+        <a href="/lang/{{if eq .Lang "ru"}}en{{else}}ru{{end}}" class="pill pill-lang" title="{{T .Lang "nav_theme"}}">
+          {{template "icon-globe-sm"}}<span>{{if eq .Lang "ru"}}EN{{else}}RU{{end}}</span>
+        </a>
+        <div class="avatar-chip">
+          <span class="avatar-circle">TC</span>
+          <span class="avatar-text">
+            <strong>{{T .Lang "avatar_name"}}</strong>
+            <small>{{T .Lang "avatar_subtitle"}}</small>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      {{if .Error}}<div class="alert alert-error">{{T .Lang .Error}}</div>{{end}}
+      {{if .Success}}<div class="alert alert-success">{{T .Lang .Success}}</div>{{end}}
+      {{.Content}}
+    </main>
+
+    <footer>{{T .Lang "footer_text"}}</footer>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var stored = localStorage.getItem("bekmei-theme");
+    if (stored) root.setAttribute("data-theme", stored);
+    var toggle = document.getElementById("themeToggle");
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+        root.setAttribute("data-theme", next);
+        localStorage.setItem("bekmei-theme", next);
+      });
+    }
+    var clock = document.getElementById("liveClock");
+    if (clock) {
+      var tick = function () {
+        clock.textContent = new Date().toLocaleTimeString([], { hour12: false });
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+  })();
+</script>
+</body>
+</html>
+{{end}}
+
+{{define "pagination"}}
+{{if .Show}}
+<nav class="pagination">
+  {{if .HasPrev}}<a class="page-btn page-nav" href="{{.PrevURL}}">&lsaquo;</a>{{else}}<span class="page-btn page-nav disabled">&lsaquo;</span>{{end}}
+  {{range .Links}}
+    {{if .Active}}<span class="page-btn active">{{.Num}}</span>{{else}}<a class="page-btn" href="{{.URL}}">{{.Num}}</a>{{end}}
+  {{end}}
+  {{if .HasNext}}<a class="page-btn page-nav" href="{{.NextURL}}">&rsaquo;</a>{{else}}<span class="page-btn page-nav disabled">&rsaquo;</span>{{end}}
+</nav>
+{{end}}
+{{end}}
+
+{{define "icon-dashboard"}}<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>{{end}}
+{{define "icon-students"}}<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M15.5 14.2c2.6.4 4.5 2.6 4.5 5.3"/></svg>{{end}}
+{{define "icon-courses"}}<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H12v16H5.5A1.5 1.5 0 0 1 4 18.5v-13Z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H12v16h6.5a1.5 1.5 0 0 0 1.5-1.5v-13Z"/></svg>{{end}}
+{{define "icon-certificate"}}<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="5.5"/><path d="M8.2 13 7 21l5-2.6L17 21l-1.2-8"/></svg>{{end}}
+{{define "icon-download"}}<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19.5h16"/></svg>{{end}}
+{{define "icon-globe"}}<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9s1.3-6.4 3.8-9Z"/></svg>{{end}}
+{{define "icon-globe-sm"}}<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9s1.3-6.4 3.8-9Z"/></svg>{{end}}
+{{define "icon-students-sm"}}<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>{{end}}
+{{define "icon-certificate-sm"}}<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="5.5"/><path d="M8.2 13 7 21l5-2.6L17 21l-1.2-8"/></svg>{{end}}
+{{define "icon-alert-sm"}}<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg>{{end}}
+{{define "icon-clock"}}<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>{{end}}
+{{define "icon-flag"}}<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 21V4"/><path d="M5 4h13l-3 4 3 4H5"/></svg>{{end}}

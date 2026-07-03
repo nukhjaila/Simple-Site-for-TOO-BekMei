@@ -1,0 +1,145 @@
+{{define "index.html"}}
+<div class="hero-grid">
+  <div class="card hero-card">
+    <div class="hero-text">
+      <div class="eyebrow">{{T .Lang .Greeting}} &middot; {{.DateLine}}</div>
+      <h1>{{T .Lang "dashboard_welcome"}}</h1>
+      <p>{{printf (T .Lang "dashboard_subtitle") .Data.Students .Data.Courses}}</p>
+
+      <div class="hero-substats">
+        <div>
+          <div class="hero-substat-label">{{T .Lang "needs_attention"}}</div>
+          <div class="hero-substat-value">{{printf (T .Lang "dashboard_cert_health") .Data.ValidCerts .Data.ExpiringSoon .Data.ExpiredCerts}}</div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn" href="/certificates/new">{{T .Lang "hero_issue_cert"}}</a>
+        <a class="btn btn-secondary" href="/students/new">{{T .Lang "hero_add_student"}}</a>
+      </div>
+    </div>
+
+    <div class="ring-wrap">
+      <div class="ring" style="--pct: {{.Data.ValidPct}};">
+        <div class="ring-center">
+          <div class="ring-value">{{.Data.ValidPct}}%</div>
+          <div class="ring-label">{{T .Lang "ring_valid"}}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card side-card">
+    <div class="side-card-header">
+      <span>{{T .Lang "dashboard_this_month"}}</span>
+    </div>
+
+    <div class="side-stat">
+      <div class="side-stat-label">{{T .Lang "dashboard_certs_issued"}}</div>
+      <div class="side-stat-value">{{.Data.CertsThisMonth}}</div>
+    </div>
+
+    <div class="side-row">
+      <div>
+        <div class="side-row-label">{{T .Lang "dashboard_this_week"}}</div>
+        <div class="side-row-value">{{.Data.CertsThisWeek}}</div>
+      </div>
+      <div>
+        <div class="side-row-label">{{T .Lang "dashboard_new_students"}}</div>
+        <div class="side-row-value">{{.Data.StudentsThisMonth}}</div>
+      </div>
+    </div>
+
+    <div class="side-row">
+      <div>
+        <div class="side-row-label">{{T .Lang "dashboard_last_issued"}}</div>
+        <div class="side-row-value">
+          {{if eq .Data.DaysSinceLastCert -1}}{{T .Lang "dashboard_no_data"}}{{else if eq .Data.DaysSinceLastCert 0}}{{T .Lang "dashboard_today"}}{{else}}{{printf (T .Lang "dashboard_days_ago") .Data.DaysSinceLastCert}}{{end}}
+        </div>
+      </div>
+      <div>
+        <div class="side-row-label">{{T .Lang "dashboard_training_hrs"}}</div>
+        <div class="side-row-value">{{.Data.TotalHours}}h</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-title-row">
+  <div class="section-title">{{T .Lang "needs_attention"}}</div>
+</div>
+<div class="card" style="margin-bottom:1.75rem;">
+  {{if .Data.ExpiringList}}
+  <table>
+    <thead><tr><th>{{T .Lang "th_number"}}</th><th>{{T .Lang "th_student"}}</th><th>{{T .Lang "th_course"}}</th><th>{{T .Lang "th_expires"}}</th><th>{{T .Lang "th_status"}}</th></tr></thead>
+    <tbody>
+      {{range .Data.ExpiringList}}
+      <tr>
+        <td><a href="/certificates/{{.ID}}">{{.Number}}</a></td>
+        <td>{{.StudentName}}</td>
+        <td>{{.CourseName}}</td>
+        <td>{{.ExpiresAt}}</td>
+        <td><span class="badge {{.StatusClass}}">{{T $.Lang .StatusLabel}}</span></td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <div class="empty-state">{{T .Lang "all_good_expiring"}}</div>
+  {{end}}
+</div>
+
+<div class="section-title-row">
+  <div class="section-title">{{T .Lang "overview"}}</div>
+  <a href="/certificates" class="muted-link">{{T .Lang "all_certificates_link"}}</a>
+</div>
+
+<div class="bento-grid">
+  <div class="card bento-card bento-tall">
+    <div class="bento-top">
+      <span class="bento-label">{{T .Lang "bento_students"}}</span>
+      <span class="bento-icon bento-icon-violet">{{template "icon-students"}}</span>
+    </div>
+    <div class="bento-value">{{.Data.Students}}</div>
+    <div class="bento-sub">{{T .Lang "bento_total_registered"}}</div>
+    <div class="bento-spacer"></div>
+    <div class="bento-bar"><div class="bento-bar-fill" style="width: {{.Data.ValidPct}}%;"></div></div>
+    <div class="bento-caption">{{printf (T .Lang "bento_added_this_month") .Data.StudentsThisMonth}}</div>
+  </div>
+
+  <div class="card bento-card">
+    <div class="bento-top">
+      <span class="bento-label">{{T .Lang "bento_training_hours"}}</span>
+      <span class="bento-icon bento-icon-blue">{{template "icon-clock"}}</span>
+    </div>
+    <div class="bento-value">{{.Data.TotalHours}}<span class="bento-unit">h</span></div>
+    <div class="bento-sub">{{T .Lang "bento_delivered_total"}}</div>
+  </div>
+
+  <div class="card bento-card">
+    <div class="bento-top">
+      <span class="bento-label">{{T .Lang "bento_courses"}}</span>
+      <span class="bento-icon bento-icon-amber">{{template "icon-courses"}}</span>
+    </div>
+    <div class="bento-value">{{.Data.Courses}}</div>
+    <div class="bento-sub">{{T .Lang "bento_active_programs"}}</div>
+  </div>
+
+  <div class="card bento-card">
+    <div class="bento-top">
+      <span class="bento-label">{{T .Lang "bento_expiring_soon"}}</span>
+      <span class="bento-icon bento-icon-red">{{template "icon-flag"}}</span>
+    </div>
+    <div class="bento-value">{{.Data.ExpiringSoon}}</div>
+    <div class="bento-sub">{{T .Lang "bento_within_60_days"}}</div>
+  </div>
+
+  <div class="card bento-card">
+    <div class="bento-top">
+      <span class="bento-label">{{T .Lang "bento_cert_rate"}}</span>
+      <span class="bento-icon bento-icon-green">{{template "icon-certificate"}}</span>
+    </div>
+    <div class="bento-value">{{.Data.ValidPct}}<span class="bento-unit">%</span></div>
+    <div class="bento-sub">{{T .Lang "bento_currently_valid"}}</div>
+  </div>
+</div>
+{{end}}

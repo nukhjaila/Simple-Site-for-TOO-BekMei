@@ -1,0 +1,29 @@
+{{define "cert_view.html"}}
+<div class="page-header no-print">
+  <div>
+    <h1>{{T .Lang "certs_title"}} {{.Data.Number}}</h1>
+    <p>{{printf (T .Lang "cert_view_issued_to") .Data.StudentName}}</p>
+  </div>
+  <div class="actions-row">
+    <span class="badge {{.Data.StatusClass}}">{{T .Lang .Data.StatusLabel}}</span>
+    <button class="btn btn-secondary" onclick="window.print()">{{T .Lang "btn_print"}}</button>
+    <form class="inline-form" method="post" action="/certificates/{{.Data.ID}}/delete" onsubmit="return confirm('{{T .Lang "confirm_delete_cert"}}');">
+      <button class="btn btn-danger" type="submit">{{T .Lang "btn_delete"}}</button>
+    </form>
+  </div>
+</div>
+
+<div class="certificate">
+  <div class="eyebrow">{{T .Lang "certificate_of_completion"}}</div>
+  <h2>BekMei Training Center</h2>
+  <div>{{T .Lang "this_certifies_that"}}</div>
+  <div class="student-name">{{.Data.StudentName}}</div>
+  <div>{{T .Lang "has_completed"}}</div>
+  <div class="course-title">{{.Data.CourseName}}</div>
+  <div class="meta">
+    <div><strong>{{T .Lang "th_issued"}}</strong><br>{{.Data.IssuedAt}}</div>
+    <div><strong>{{T .Lang "th_expires"}}</strong><br>{{.Data.ExpiresAt}}</div>
+  </div>
+  <div class="cert-number">{{printf (T .Lang "certificate_no") .Data.Number}}</div>
+</div>
+{{end}}

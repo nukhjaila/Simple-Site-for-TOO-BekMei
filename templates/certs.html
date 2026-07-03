@@ -1,0 +1,51 @@
+{{define "certs.html"}}
+<div class="page-header">
+  <div>
+    <h1>{{T .Lang "certs_title"}}</h1>
+    <p>{{printf (T .Lang "certs_subtitle") .Data.Total}}</p>
+  </div>
+  <div class="actions-row">
+    <a class="btn btn-secondary" href="/certificates/export">{{T .Lang "certs_export"}}</a>
+    <a class="btn" href="/certificates/new">{{T .Lang "certs_issue"}}</a>
+  </div>
+</div>
+
+<form class="search-bar" method="get" action="/certificates">
+  <input type="search" name="q" placeholder="{{T .Lang "search_placeholder_c"}}" value="{{.Data.Query}}">
+  <button class="btn btn-secondary" type="submit">{{T .Lang "search_btn"}}</button>
+  {{if .Data.Query}}<a class="btn btn-secondary" href="/certificates">{{T .Lang "clear"}}</a>{{end}}
+</form>
+
+<div class="card">
+  {{if .Data.Certs}}
+  <table>
+    <thead><tr><th>{{T .Lang "th_number"}}</th><th>{{T .Lang "th_student"}}</th><th>{{T .Lang "th_course"}}</th><th>{{T .Lang "th_issued"}}</th><th>{{T .Lang "th_expires"}}</th><th>{{T .Lang "th_status"}}</th><th></th></tr></thead>
+    <tbody>
+      {{range .Data.Certs}}
+      <tr>
+        <td><a href="/certificates/{{.ID}}">{{.Number}}</a></td>
+        <td>{{.StudentName}}</td>
+        <td>{{.CourseName}}</td>
+        <td>{{.IssuedAt}}</td>
+        <td>{{.ExpiresAt}}</td>
+        <td><span class="badge {{.StatusClass}}">{{T $.Lang .StatusLabel}}</span></td>
+        <td>
+          <div class="actions-row">
+            <a class="btn btn-secondary btn-sm" href="/certificates/{{.ID}}">{{T $.Lang "btn_view"}}</a>
+            <form class="inline-form" method="post" action="/certificates/{{.ID}}/delete" onsubmit="return confirm('{{T $.Lang "confirm_delete_cert"}}');">
+              <button class="btn btn-danger btn-sm" type="submit">{{T $.Lang "btn_delete"}}</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{template "pagination" .Data.Pagination}}
+  {{else}}
+  <div class="empty-state">
+    {{if .Data.Query}}{{printf (T .Lang "certs_empty_query") .Data.Query}}{{else}}{{T .Lang "certs_empty_none"}}{{end}}
+  </div>
+  {{end}}
+</div>
+{{end}}

@@ -1,0 +1,41 @@
+{{define "cert_form.html"}}
+<div class="page-header"><div><h1>{{T .Lang "cert_form_title"}}</h1></div></div>
+
+<div class="card">
+  {{if .Data.Students}}
+  <form method="post" action="/certificates/new">
+    <div class="form-grid">
+      <div class="field">
+        <label for="student_id">{{T .Lang "field_student"}}</label>
+        <select id="student_id" name="student_id" required>
+          <option value="">{{T .Lang "select_student"}}</option>
+          {{range .Data.Students}}<option value="{{.ID}}">{{.FullName}}</option>{{end}}
+        </select>
+      </div>
+      <div class="field">
+        <label for="course_id">{{T .Lang "field_course"}}</label>
+        <select id="course_id" name="course_id" required>
+          <option value="">{{T .Lang "select_course"}}</option>
+          {{range .Data.Courses}}<option value="{{.ID}}">{{.DisplayTitle $.Data.Lang}}</option>{{end}}
+        </select>
+      </div>
+      <div class="field">
+        <label for="issued_at">{{T .Lang "field_issue_date"}}</label>
+        <input type="date" id="issued_at" name="issued_at" value="{{today}}" required>
+      </div>
+      <div class="field">
+        <label for="valid_years">{{T .Lang "field_valid_years"}}</label>
+        <input type="number" id="valid_years" name="valid_years" value="3" min="1" max="10">
+        <div class="field-hint">{{T .Lang "field_valid_years_hint"}}</div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" type="submit">{{T .Lang "issue_button"}}</button>
+      <a class="btn btn-secondary" href="/certificates">{{T .Lang "btn_cancel"}}</a>
+    </div>
+  </form>
+  {{else}}
+  <div class="empty-state">{{T .Lang "cert_form_need_student"}}</div>
+  {{end}}
+</div>
+{{end}}

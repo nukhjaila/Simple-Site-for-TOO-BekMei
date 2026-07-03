@@ -1,0 +1,43 @@
+{{define "student_view.html"}}
+<div class="page-header">
+  <div>
+    <h1>{{.Data.Student.FullName}}</h1>
+    <p>{{printf (T .Lang "student_view_since") .Data.Student.CreatedAt}}</p>
+  </div>
+  <div class="actions-row">
+    <a class="btn btn-secondary" href="/students/{{.Data.Student.ID}}/edit">{{T .Lang "btn_edit"}}</a>
+    <a class="btn" href="/certificates/new">{{T .Lang "hero_issue_cert"}}</a>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:1.25rem;">
+  <div class="section-title">{{T .Lang "contact_details"}}</div>
+  <div class="form-grid">
+    <div><label>{{T .Lang "field_position"}}</label>{{if .Data.Student.Position}}{{.Data.Student.Position}}{{else}}<span class="muted">{{T .Lang "not_provided"}}</span>{{end}}</div>
+    <div><label>{{T .Lang "field_company"}}</label>{{if .Data.Student.Company}}{{.Data.Student.Company}}{{else}}<span class="muted">{{T .Lang "not_provided"}}</span>{{end}}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">{{T .Lang "certificates_section"}}</div>
+  {{if .Data.Certs}}
+  <table>
+    <thead><tr><th>{{T .Lang "th_number"}}</th><th>{{T .Lang "th_course"}}</th><th>{{T .Lang "th_issued"}}</th><th>{{T .Lang "th_expires"}}</th><th>{{T .Lang "th_status"}}</th><th></th></tr></thead>
+    <tbody>
+      {{range .Data.Certs}}
+      <tr>
+        <td><a href="/certificates/{{.ID}}">{{.Number}}</a></td>
+        <td>{{.CourseName}}</td>
+        <td>{{.IssuedAt}}</td>
+        <td>{{.ExpiresAt}}</td>
+        <td><span class="badge {{.StatusClass}}">{{T $.Lang .StatusLabel}}</span></td>
+        <td><a class="btn btn-secondary btn-sm" href="/certificates/{{.ID}}">{{T $.Lang "btn_view"}}</a></td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <div class="empty-state">{{T .Lang "no_certs_for_student"}}</div>
+  {{end}}
+</div>
+{{end}}

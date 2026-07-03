@@ -1,0 +1,28 @@
+{{define "student_form.html"}}
+<div class="page-header">
+  <div><h1>{{.Title}}</h1></div>
+</div>
+
+<div class="card">
+  <form method="post" action="{{.Data.Action}}">
+    <div class="form-grid">
+      <div class="field">
+        <label for="full_name">{{T .Lang "field_full_name"}}</label>
+        <input type="text" id="full_name" name="full_name" value="{{.Data.Student.FullName}}" required>
+      </div>
+      <div class="field">
+        <label for="position">{{T .Lang "field_position"}}</label>
+        <input type="text" id="position" name="position" value="{{.Data.Student.Position}}">
+      </div>
+      <div class="field">
+        <label for="company">{{T .Lang "field_company"}}</label>
+        <input type="text" id="company" name="company" value="{{.Data.Student.Company}}">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" type="submit">{{T .Lang "btn_save"}}</button>
+      <a class="btn btn-secondary" href="/students">{{T .Lang "btn_cancel"}}</a>
+    </div>
+  </form>
+</div>
+{{end}}

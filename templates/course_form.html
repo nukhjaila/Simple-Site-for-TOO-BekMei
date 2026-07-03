@@ -1,0 +1,26 @@
+{{define "course_form.html"}}
+<div class="page-header"><div><h1>{{.Title}}</h1></div></div>
+
+<div class="card">
+  <form method="post" action="{{.Data.Action}}">
+    <div class="form-grid">
+      <div class="field">
+        <label for="title">{{T .Lang "field_title"}}</label>
+        <input type="text" id="title" name="title" value="{{.Data.Course.Title}}" required>
+      </div>
+      <div class="field">
+        <label for="duration">{{T .Lang "field_duration"}}</label>
+        <input type="text" id="duration" name="duration" value="{{.Data.Course.Duration}}" placeholder="e.g. every 3 years">
+      </div>
+    </div>
+    <div class="field">
+      <label for="description">{{T .Lang "field_description"}}</label>
+      <textarea id="description" name="description" rows="3">{{.Data.Course.Description}}</textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn" type="submit">{{T .Lang "btn_save"}}</button>
+      <a class="btn btn-secondary" href="/courses">{{T .Lang "btn_cancel"}}</a>
+    </div>
+  </form>
+</div>
+{{end}}

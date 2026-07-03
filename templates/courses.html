@@ -1,0 +1,36 @@
+{{define "courses.html"}}
+<div class="page-header">
+  <div>
+    <h1>{{T .Lang "courses_title"}}</h1>
+    <p>{{T .Lang "courses_subtitle"}}</p>
+  </div>
+  <a class="btn" href="/courses/new">{{T .Lang "courses_add"}}</a>
+</div>
+
+<div class="card">
+  {{if .Data.Courses}}
+  <table>
+    <thead><tr><th>{{T .Lang "th_title"}}</th><th>{{T .Lang "th_duration"}}</th><th>{{T .Lang "th_description"}}</th><th></th></tr></thead>
+    <tbody>
+      {{range .Data.Courses}}
+      <tr>
+        <td>{{.DisplayTitle $.Data.Lang}}</td>
+        <td class="muted">{{.Duration}}</td>
+        <td class="muted">{{.Description}}</td>
+        <td>
+          <div class="actions-row">
+            <a class="btn btn-secondary btn-sm" href="/courses/{{.ID}}/edit">{{T $.Lang "btn_edit"}}</a>
+            <form class="inline-form" method="post" action="/courses/{{.ID}}/delete" onsubmit="return confirm('{{T $.Lang "confirm_delete_course"}}');">
+              <button class="btn btn-danger btn-sm" type="submit">{{T $.Lang "btn_delete"}}</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <div class="empty-state">{{T .Lang "courses_empty"}}</div>
+  {{end}}
+</div>
+{{end}}

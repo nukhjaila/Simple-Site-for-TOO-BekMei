@@ -1,0 +1,48 @@
+{{define "students.html"}}
+<div class="page-header">
+  <div>
+    <h1>{{T .Lang "students_title"}}</h1>
+    <p>{{printf (T .Lang "students_subtitle") .Data.Total}}</p>
+  </div>
+  <a class="btn" href="/students/new">{{T .Lang "students_add"}}</a>
+</div>
+
+<form class="search-bar" method="get" action="/students">
+  <input type="search" name="q" placeholder="{{T .Lang "search_placeholder_st"}}" value="{{.Data.Query}}">
+  <button class="btn btn-secondary" type="submit">{{T .Lang "search_btn"}}</button>
+  {{if .Data.Query}}<a class="btn btn-secondary" href="/students">{{T .Lang "clear"}}</a>{{end}}
+</form>
+
+<div class="card">
+  {{if .Data.Students}}
+  <table>
+    <thead>
+      <tr><th>{{T .Lang "th_name"}}</th><th>{{T .Lang "th_position"}}</th><th>{{T .Lang "th_company"}}</th><th>{{T .Lang "th_joined"}}</th><th></th></tr>
+    </thead>
+    <tbody>
+      {{range .Data.Students}}
+      <tr>
+        <td><a href="/students/{{.ID}}">{{.FullName}}</a></td>
+        <td class="muted">{{if .Position}}{{.Position}}{{else}}{{T $.Lang "dash"}}{{end}}</td>
+        <td>{{if .Company}}{{.Company}}{{else}}<span class="muted">{{T $.Lang "dash"}}</span>{{end}}</td>
+        <td>{{.CreatedAt}}</td>
+        <td>
+          <div class="actions-row">
+            <a class="btn btn-secondary btn-sm" href="/students/{{.ID}}/edit">{{T $.Lang "btn_edit"}}</a>
+            <form class="inline-form" method="post" action="/students/{{.ID}}/delete" onsubmit="return confirm('{{T $.Lang "confirm_delete_student"}}');">
+              <button class="btn btn-danger btn-sm" type="submit">{{T $.Lang "btn_delete"}}</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{template "pagination" .Data.Pagination}}
+  {{else}}
+  <div class="empty-state">
+    {{if .Data.Query}}{{printf (T .Lang "students_empty_query") .Data.Query}}{{else}}{{T .Lang "students_empty_none"}}{{end}}
+  </div>
+  {{end}}
+</div>
+{{end}}
