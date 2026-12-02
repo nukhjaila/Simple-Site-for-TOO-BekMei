@@ -1,0 +1,6 @@
+# Working database, created from data/seed_data.json on first run
+data/db.json
+
+*.exe
+.idea/
+.vscode/
